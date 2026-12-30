@@ -7,6 +7,7 @@ import { Stamp } from '@/utils/types/stamp.types';
 import { colors } from '@/utils/colors';
 import { globalStyles } from '@/utils/global.styles';
 import { DownArrow } from '@/assets/images/down-arrow-2';
+import { getStampKeyAction } from '@/utils/stampKeyboard';
 
 const SPACE_STAMP: Stamp = {
   id: -1,
@@ -79,22 +80,28 @@ export const Stamps = ({
 
   const keyHandlerRef = useRef<((e: KeyboardEvent) => void) | undefined>(undefined);
   keyHandlerRef.current = (e: KeyboardEvent) => {
-    switch (e.key) {
-      case ' ': addSpace(); break;
-      case 'Backspace': removeStamp(); break;
-      case 'ArrowLeft': prevStampSet(); break;
-      case 'ArrowRight': nextStampSet(); break;
-      default: {
-        const setStamps = Object.values(stamps[stampSetNames[currentSet]]);
-        const match = setStamps.find(s => s.text === e.key);
-        if (match) selectStamp(match);
-      }
+    const action = getStampKeyAction(e, stamps[stampSetNames[currentSet]]);
+    if (!action) return;
+    e.preventDefault();
+
+    switch (action.type) {
+      case 'add-space': addSpace(); break;
+      case 'remove-stamp': removeStamp(); break;
+      case 'previous-set': prevStampSet(); break;
+      case 'next-set': nextStampSet(); break;
+      case 'add-stamp': selectStamp(action.stamp); break;
     }
   };
 
   useEffect(() => {
     if (Platform.OS !== 'web') return;
-    const handleKeyDown = (e: KeyboardEvent) => keyHandlerRef.current?.(e);
+    const handleKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)) {
+        return;
+      }
+      keyHandlerRef.current?.(e);
+    };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, []);
