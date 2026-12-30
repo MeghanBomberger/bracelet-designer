@@ -28,12 +28,10 @@ export const ErrorMessage = ({ message, onClose = () => {} }: ErrorMessageProps)
 
 const styles = StyleSheet.create({
   errorMessagePosition: {
-    position: 'absolute',
-    top: 5,
-    right: 10,
-    left: 10,
+    width: '100%',
     paddingTop: 4,
     paddingBottom: 6,
     borderRadius: 18,
+    marginBottom: 8,
   }
 })
